@@ -1,0 +1,33 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+
+{% block title %}{{ category.name }} Bikes{% endblock %}
+
+{% block content %}
+    <h1>{{ category.name }} bikes</h1>
+
+    <div class="bike-grid">
+        {% for bike in bikes %}
+            <a class="bike-card" href="{{ bike.get_absolute_url }}">
+                <img src="{{ bike.image_url }}" alt="{{ bike.name }}">
+                <h3>{{ bike.name }}</h3>
+                <p class="price">{{ bike.price|inr }}</p>
+                {% stock_badge bike %}
+            </a>
+        {% empty %}
+            <p>No bikes in this category yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Prev</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

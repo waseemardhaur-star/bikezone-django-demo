@@ -1,0 +1,34 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+
+{% block title %}BikeZone &mdash; Home{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <h1>Find your next ride.</h1>
+        <p>Mountain, road, electric and kids' bikes &mdash; test ride before you buy.</p>
+    </section>
+
+    <h2>Featured bikes</h2>
+    <div class="bike-grid">
+        {% for bike in featured_bikes %}
+            <a class="bike-card" href="{{ bike.get_absolute_url }}">
+                <img src="{{ bike.image_url }}" alt="{{ bike.name }}">
+                <h3>{{ bike.name }}</h3>
+                <p>{{ bike.category }}</p>
+                {# TOPIC: custom filter from shop/templatetags/shop_extras.py #}
+                <p class="price">{{ bike.price|inr }}</p>
+                {% stock_badge bike %}
+            </a>
+        {% empty %}
+            <p>No featured bikes yet. Run <code>python manage.py seed_data</code>.</p>
+        {% endfor %}
+    </div>
+
+    <h2>Shop by category</h2>
+    <div class="category-list">
+        {% for category in categories %}
+            <a href="{% url 'shop:category_bikes' category.slug %}">{{ category.name }}</a>
+        {% endfor %}
+    </div>
+{% endblock %}

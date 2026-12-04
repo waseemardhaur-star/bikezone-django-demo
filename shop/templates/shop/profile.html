@@ -1,0 +1,18 @@
+{% extends "shop/base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+    <h1>Welcome, {{ user.username }}</h1>
+    <p>Phone on file: {{ user.profile.phone|default:"not set" }}</p>
+
+    <h2>Your test ride bookings</h2>
+    {% for booking in bookings %}
+        <div class="booking">
+            <strong>{{ booking.bike }}</strong> on {{ booking.preferred_date }}
+            &mdash; status: {{ booking.get_status_display }}
+        </div>
+    {% empty %}
+        <p>You haven't booked a test ride yet.</p>
+    {% endfor %}
+{% endblock %}

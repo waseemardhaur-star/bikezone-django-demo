@@ -1,0 +1,48 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+
+{% block title %}All Bikes{% endblock %}
+
+{% block content %}
+    <h1>All bikes</h1>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" placeholder="Search bikes..." value="{{ query }}">
+        <select name="category">
+            <option value="">All categories</option>
+            {% for category in categories %}
+                <option value="{{ category.slug }}" {% if category.slug == selected_category %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="bike-grid">
+        {% for bike in page_obj %}
+            <a class="bike-card" href="{{ bike.get_absolute_url }}">
+                <img src="{{ bike.image_url }}" alt="{{ bike.name }}">
+                <h3>{{ bike.name }}</h3>
+                <p>{{ bike.category }}</p>
+                <p class="price">{{ bike.price|inr }}</p>
+                {% stock_badge bike %}
+            </a>
+        {% empty %}
+            <p>No bikes matched your search.</p>
+        {% endfor %}
+    </div>
+
+    {# TOPIC: Paginator object -- has_previous/has_next/number come for free #}
+    {% if page_obj.has_other_pages %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query }}&category={{ selected_category }}&page={{ page_obj.previous_page_number }}">Prev</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?q={{ query }}&category={{ selected_category }}&page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

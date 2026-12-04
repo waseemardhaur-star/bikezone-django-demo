@@ -1,0 +1,51 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+
+{% block title %}{{ bike.name }}{% endblock %}
+
+{% block content %}
+    <div class="bike-detail">
+        <img src="{{ bike.image_url }}" alt="{{ bike.name }}">
+        <div>
+            <h1>{{ bike.name }}</h1>
+            <p class="category">{{ bike.category }}</p>
+            <p class="price">{{ bike.price|inr }}</p>
+            <p>{% stock_badge bike %}</p>
+            {% if bike.average_rating %}
+                <p>Rating: {{ bike.average_rating }} / 5</p>
+            {% endif %}
+            <p>{{ bike.description }}</p>
+
+            <div class="actions">
+                {% if bike.is_available %}
+                    <form action="{% url 'shop:add_to_cart' bike.slug %}" method="post" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit">Add to cart</button>
+                    </form>
+                {% endif %}
+                <a href="{% url 'shop:book_test_ride' bike.slug %}" class="button">Book a test ride</a>
+            </div>
+        </div>
+    </div>
+
+    <h2>Reviews</h2>
+    {% for review in reviews %}
+        <div class="review">
+            <strong>{{ review.user }}</strong> &mdash; {{ review.rating }}/5
+            <p>{{ review.comment }}</p>
+        </div>
+    {% empty %}
+        <p>No reviews yet.</p>
+    {% endfor %}
+
+    {% if review_form %}
+        <h3>Leave a review</h3>
+        <form action="{% url 'shop:add_review' bike.slug %}" method="post">
+            {% csrf_token %}
+            {{ review_form.as_p }}
+            <button type="submit">Submit review</button>
+        </form>
+    {% elif not user.is_authenticated %}
+        <p><a href="{% url 'shop:login' %}">Log in</a> to leave a review.</p>
+    {% endif %}
+{% endblock %}
