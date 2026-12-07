@@ -1,0 +1,137 @@
+/* TOPIC: static files -- plain CSS served via {% static %} + WhiteNoise. */
+
+:root {
+    --brand: #1f6f50;
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --text: #222;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--brand);
+    color: white;
+    padding: 0.75rem 1.5rem;
+}
+
+.navbar .brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+    color: white;
+    text-decoration: none;
+}
+
+.navbar nav a, .navbar nav .link-button {
+    color: white;
+    margin-left: 1rem;
+    text-decoration: none;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.hero {
+    background: var(--card);
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.bike-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.bike-card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 1rem;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.bike-card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.price { font-weight: bold; color: var(--brand); }
+
+.category-list a {
+    display: inline-block;
+    margin: 0.25rem;
+    padding: 0.4rem 0.9rem;
+    background: var(--card);
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.search-form { margin: 1rem 0; display: flex; gap: 0.5rem; }
+.search-form input, .search-form select { padding: 0.5rem; }
+
+.bike-detail { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.bike-detail img { width: 320px; max-width: 100%; border-radius: 8px; }
+
+.actions { margin-top: 1rem; display: flex; gap: 0.75rem; }
+.actions .button, .actions button {
+    background: var(--brand);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.review { background: var(--card); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; }
+
+.messages { list-style: none; padding: 0; }
+.messages .message {
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    background: #d6f0e3;
+}
+.messages .error { background: #fbdede; }
+
+.cart-table { width: 100%; background: var(--card); border-collapse: collapse; }
+.cart-table th, .cart-table td { padding: 0.6rem; border-bottom: 1px solid #eee; text-align: left; }
+.total { font-weight: bold; margin-top: 1rem; }
+
+.pagination { margin-top: 1rem; display: flex; gap: 1rem; align-items: center; }
+
+form p { margin: 0.6rem 0; }
+form input, form select, form textarea { padding: 0.5rem; width: 100%; max-width: 400px; }
+
+footer { text-align: center; padding: 1.5rem; color: #777; }
