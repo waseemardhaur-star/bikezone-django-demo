@@ -1,3 +1,4 @@
+
 """
 TOPIC: views -- the "V" in Django's MTV pattern. A view is just a
 function (or, for CBVs, a class) that takes a request and returns a
@@ -17,14 +18,13 @@ from .decorators import log_view_access
 from .forms import ContactForm, ReviewForm, SignUpForm, TestRideBookingForm
 from .models import Bike, Category, TestRideBooking
 
+
 # ---------------------------------------------------------------------------
 # Function-based views (FBVs)
 # ---------------------------------------------------------------------------
 
-
 def home(request):
-    """TOPIC: FBV + ORM reads. featured()/in_stock() come from our
-    custom BikeQuerySet (see models.py) and chain like built-in filters."""
+    """Display the home page with featured bikes and categories."""
     featured_bikes = Bike.objects.select_related("category").featured().in_stock()[:4]
     categories = Category.objects.all()
     return render(
@@ -35,18 +35,22 @@ def home(request):
 
 
 def bike_list(request):
-    """TOPIC: GET query params + Q objects for an OR search, plus
-    pagination with Django's built-in Paginator."""
+    """Display bikes with search, category filtering, and pagination."""
     bikes = Bike.objects.select_related("category").all()
 
     query = request.GET.get("q", "").strip()
     if query:
-        # TOPIC: Q objects combine lookups with | (OR) / & (AND).
-        bikes = bikes.filter(Q(name__icontains=query) | Q(description__icontains=query))
+        bikes = bikes.filter(
+            Q(name__icontains=query) | Q(description__icontains=query)
+        )
 
-    category_slug = request.GET.get("category")
-    if category_slug:
+    # FIX: Handle missing, empty, or invalid category values.
+    category_slug = request.GET.get("category", "").strip()
+
+    if category_slug and category_slug.lower() != "none":
         bikes = bikes.filter(category__slug=category_slug)
+    else:
+        category_slug = ""
 
     paginator = Paginator(bikes, 6)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -65,8 +69,7 @@ def bike_list(request):
 
 @log_view_access
 def bike_detail(request, slug):
-    """TOPIC: @log_view_access is our own decorator from decorators.py,
-    stacked on top of a normal FBV -- same idea as @login_required."""
+    """Display the details of a selected bike."""
     bike = get_object_or_404(Bike.objects.select_related("category"), slug=slug)
     reviews = bike.reviews.select_related("user")
 
@@ -83,13 +86,13 @@ def bike_detail(request, slug):
     )
 
 
-@login_required  # Django's own decorator: redirects to LOGIN_URL if needed
+@login_required
 def add_review(request, slug):
     bike = get_object_or_404(Bike, slug=slug)
     if request.method == "POST":
         form = ReviewForm(request.POST)
         if form.is_valid():
-            review = form.save(commit=False)  # don't hit the DB yet
+            review = form.save(commit=False)
             review.bike = bike
             review.user = request.user
             review.save()
@@ -98,9 +101,7 @@ def add_review(request, slug):
 
 
 def add_to_cart(request, slug):
-    """TOPIC: shopping cart stored entirely in the session -- no model
-    needed. request.session is a dict-like object backed by a cookie +
-    server-side store."""
+    """Add a bike to the session-based shopping cart."""
     bike = get_object_or_404(Bike, slug=slug)
     cart = request.session.get("cart", {})
     cart[str(bike.id)] = cart.get(str(bike.id), 0) + 1
@@ -118,8 +119,6 @@ def remove_from_cart(request, bike_id):
 
 def cart_view(request):
     cart = request.session.get("cart", {})
-    # TOPIC: dict comprehension + querying with __in to load all bikes in
-    # one query instead of one query per cart line.
     bikes = {str(b.id): b for b in Bike.objects.filter(id__in=cart.keys())}
 
     lines = []
@@ -136,12 +135,10 @@ def cart_view(request):
 
 
 def contact(request):
-    """TOPIC: a plain forms.Form (not tied to a model) -- useful for
-    anything that isn't really "save a row", like a contact message."""
+    """Handle the contact form."""
     if request.method == "POST":
         form = ContactForm(request.POST)
         if form.is_valid():
-            # In a real app you'd send an email / save a ticket here.
             messages.success(request, "Message sent -- we'll get back to you soon!")
             return redirect("shop:contact")
     else:
@@ -154,7 +151,7 @@ def signup(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)  # log the user in right after signup
+            login(request, user)
             messages.success(request, f"Welcome, {user.username}!")
             return redirect("shop:home")
     else:
@@ -169,16 +166,10 @@ def profile(request):
 
 
 # ---------------------------------------------------------------------------
-# Class-based views (CBVs) -- same job as some FBVs above, different style.
-# Django's generic ListView/DetailView/CreateView provide get()/post()
-# and a lot of boilerplate for free; we only override a couple of hooks.
+# Class-based views (CBVs)
 # ---------------------------------------------------------------------------
 
-
 class CategoryBikeListView(ListView):
-    """TOPIC: ListView -- the CBV equivalent of bike_list() above, scoped
-    to one category via the URL. Demonstrates get_queryset()/get_context_data()."""
-
     model = Bike
     template_name = "shop/category_bikes.html"
     context_object_name = "bikes"
@@ -195,9 +186,6 @@ class CategoryBikeListView(ListView):
 
 
 class BikeDetailView(DetailView):
-    """TOPIC: an alternative CBV implementation of bike_detail(), wired up
-    on its own URL (/cbv/bikes/<slug>/) purely so both styles are visible."""
-
     model = Bike
     template_name = "shop/bike_detail.html"
     context_object_name = "bike"
@@ -210,10 +198,6 @@ class BikeDetailView(DetailView):
 
 
 class BookTestRideView(LoginRequiredMixin, CreateView):
-    """TOPIC: CreateView -- renders the ModelForm on GET and saves it on
-    POST automatically. LoginRequiredMixin is the CBV equivalent of the
-    @login_required decorator used elsewhere in this file."""
-
     model = TestRideBooking
     form_class = TestRideBookingForm
     template_name = "shop/booking_form.html"
